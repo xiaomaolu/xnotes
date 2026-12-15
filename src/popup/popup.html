@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XNotes</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" />
+            <path d="M15 3v6h6" />
+          </svg>
+        </span>
+        <span class="brand-name">XNotes</span>
+        <span id="note-count" class="count-pill">0</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="sync-badge" class="sync-badge" data-i18n="popup.localOnly">Local only</span>
+        <button id="btn-sync" class="icon-btn" data-i18n-title="popup.syncNowTitle" hidden>
+          <svg class="sync-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+        <button id="btn-options" class="icon-btn" data-i18n-title="popup.optionsTitle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="unlock-bar" class="unlock-bar" hidden>
+      <input id="unlock-input" type="password" data-i18n-placeholder="popup.unlockPlaceholder" />
+      <button id="btn-biometric-unlock" class="icon-btn bio-btn" data-i18n-title="popup.biometricUnlockTitle" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+          <path d="M2 12a10 10 0 0 1 18-6" />
+          <path d="M2 16h.01" />
+          <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+          <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+          <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+        </svg>
+      </button>
+      <button id="btn-unlock" class="btn-solid-sm" data-i18n="popup.unlockBtn">Unlock</button>
+    </div>
+
+    <div id="status-banner" class="status-banner" hidden></div>
+
+    <div class="search-section">
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7.5" />
+          <path d="m20.5 20.5-4.1-4.1" />
+        </svg>
+        <input id="search-input" type="search" data-i18n-placeholder="popup.searchPlaceholder" autocomplete="off" />
+      </div>
+      <div id="tag-filters" class="tag-filters"></div>
+    </div>
+
+    <main id="notes-list" class="notes-list"></main>
+
+    <div id="backup-reminder" class="backup-reminder" hidden>
+      <span id="backup-reminder-text"></span>
+      <div class="backup-reminder-actions">
+        <button id="btn-quick-export" class="banner-action" data-i18n="common.export">Export</button>
+        <button id="btn-dismiss-reminder" class="dismiss-btn" aria-label="Dismiss">×</button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span class="footer-hint" data-i18n="popup.footerHint">Local-first · E2EE</span>
+      <button id="btn-open-backup" class="link-btn" data-i18n="popup.syncAndBackup">Sync &amp; Backup ↗</button>
+    </footer>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 440px;
+      height: 280px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: #0c0d0f;
+      color: #f4f4f5;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sq {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #f4f4f5;
+      color: #111315;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px dashed rgba(255, 255, 255, 0.30);
+      background: #161719;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #e4e4e7;
+    }
+    .led {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: #ff5500;
+      box-shadow: 0 0 6px rgba(255, 85, 0, 0.7);
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+    p {
+      font-size: 13px;
+      color: #a1a1aa;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo">
+      <div class="sq">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" />
+          <path d="M15 3v6h6" />
+        </svg>
+      </div>
+      <span>XNotes</span>
+    </div>
+    <span class="pill"><span class="led"></span>ID-Bound · E2EE</span>
+  </div>
+  <div>
+    <h1>Private Notes for X</h1>
+    <p style="margin-top:8px;">Bound to permanent user ID. Rename-proof. Local-first with AES-256-GCM sync via Google Drive, WebDAV &amp; S3.</p>
+  </div>
+</body>
+</html>

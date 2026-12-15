@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XNotes Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Minimalist top bar -->
+    <header class="hero">
+      <div class="hero-main">
+        <div class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" />
+            <path d="M15 3v6h6" />
+          </svg>
+        </div>
+        <h1>XNotes</h1>
+      </div>
+      <span id="e2ee-state" class="status-pill" data-i18n="options.statusLocked">Locked</span>
+    </header>
+
+    <div id="global-toast" class="toast" hidden></div>
+
+    <!-- 1. Cloud Sync -->
+    <section class="section">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+        </svg>
+        <span data-i18n="options.sectionSync">Cloud Sync</span>
+      </div>
+
+      <div class="card">
+        <div class="provider-grid" role="tablist">
+          <button class="provider-tab" data-provider="none">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+            <span class="prov-title" data-i18n="options.provLocal">Local only</span>
+            <span class="prov-sub" data-i18n="options.provLocalSub">No sync</span>
+          </button>
+
+          <button class="provider-tab" data-provider="webdav">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="6" rx="2" />
+              <rect x="2" y="14" width="20" height="6" rx="2" />
+              <path d="M6 7h.01" />
+              <path d="M6 17h.01" />
+            </svg>
+            <span class="prov-title" data-i18n="options.provWebdav">WebDAV</span>
+            <span class="prov-sub" data-i18n="options.provWebdavSub">Nextcloud / NAS</span>
+          </button>
+
+          <button class="provider-tab" data-provider="s3">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5" />
+              <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3" />
+            </svg>
+            <span class="prov-title" data-i18n="options.provS3">S3 Storage</span>
+            <span class="prov-sub" data-i18n="options.provS3Sub">R2 / MinIO</span>
+          </button>
+
+          <button class="provider-tab" data-provider="gdrive">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6l6.5 11.2L18.5 20h-13L2.5 14.2 9 3Z" />
+              <path d="M9 3 15.5 14.2" />
+              <path d="M2.5 14.2h19" />
+            </svg>
+            <span class="prov-title" data-i18n="options.provGdrive">Google Drive</span>
+            <span class="prov-sub" data-i18n="options.provGdriveSub">Hidden app folder</span>
+          </button>
+        </div>
+
+        <!-- Local only -->
+        <div id="panel-none" class="provider-panel">
+          <div class="inline-note" data-i18n="options.localHint">All notes stay strictly on this device with zero network requests.</div>
+        </div>
+
+        <!-- WebDAV -->
+        <div id="panel-webdav" class="provider-panel" hidden>
+          <div class="grid-2">
+            <label class="field span-2">
+              <span data-i18n="options.webdavUrl">Folder URL</span>
+              <input id="webdav-url" type="url" placeholder="https://dav.jianguoyun.com/dav/XNotes/" />
+            </label>
+            <label class="field">
+              <span data-i18n="options.webdavUser">Username</span>
+              <input id="webdav-user" type="text" placeholder="you@example.com" />
+            </label>
+            <label class="field">
+              <span data-i18n="options.webdavPass">App password</span>
+              <input id="webdav-pass" type="password" placeholder="••••••••" />
+            </label>
+            <label class="field span-2">
+              <span data-i18n="options.remoteFile">Ciphertext filename</span>
+              <input id="webdav-file" type="text" placeholder="xnotes.enc.json" />
+            </label>
+          </div>
+        </div>
+
+        <!-- S3 -->
+        <div id="panel-s3" class="provider-panel" hidden>
+          <div class="grid-2">
+            <label class="field">
+              <span>Endpoint</span>
+              <input id="s3-endpoint" type="url" placeholder="https://xxx.r2.cloudflarestorage.com" />
+            </label>
+            <label class="field">
+              <span>Region</span>
+              <input id="s3-region" type="text" placeholder="auto" />
+            </label>
+            <label class="field">
+              <span>Bucket</span>
+              <input id="s3-bucket" type="text" placeholder="my-notes" />
+            </label>
+            <label class="field">
+              <span>Object Key</span>
+              <input id="s3-key" type="text" placeholder="xnotes.enc.json" />
+            </label>
+            <label class="field">
+              <span>Access Key ID</span>
+              <input id="s3-ak" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Secret Access Key</span>
+              <input id="s3-sk" type="password" autocomplete="off" />
+            </label>
+          </div>
+          <label class="setting-row compact">
+            <span>Path-Style URL</span>
+            <span class="switch">
+              <input id="s3-path-style" type="checkbox" checked />
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Google Drive -->
+        <div id="panel-gdrive" class="provider-panel" hidden>
+          <div class="gdrive-box">
+            <div class="gdrive-info">
+              <div id="gdrive-account-label" class="gdrive-title" data-i18n="options.gdriveNotSignedIn">Not signed in to Google</div>
+              <div class="mini-note" data-i18n="options.gdriveScopeHint">Only reads/writes its hidden appDataFolder — cannot access other Drive files</div>
+            </div>
+            <div class="actions-row">
+              <button id="btn-gdrive-connect" class="btn-google">
+                <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1Z"/>
+                  <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76Z"/>
+                </svg>
+                <span data-i18n="options.gdriveSignInBtn">Sign in with Google</span>
+              </button>
+              <button id="btn-gdrive-disconnect" class="btn-ghost" data-i18n="options.gdriveSignOutBtn" hidden>Sign out</button>
+            </div>
+          </div>
+          <label class="field">
+            <span data-i18n="options.gdriveFile">Remote ciphertext filename</span>
+            <input id="gdrive-file" type="text" placeholder="xnotes.enc.json" />
+          </label>
+        </div>
+
+        <!-- E2EE controls (only shown when a cloud provider is active) -->
+        <div id="cloud-sync-controls" class="cloud-controls" hidden>
+          <div class="divider"></div>
+
+          <div class="sub-head">
+            <span class="sub-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 1 1 8 0v4" />
+              </svg>
+              <span data-i18n="options.e2eeTitle">End-to-End Encryption</span>
+            </span>
+            <span class="mini-note" data-i18n="options.e2eeBadge" data-i18n-title="options.e2eeBadgeTitle">AES-256-GCM · Never stored on disk</span>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span data-i18n="options.passphraseLabel">Sync Passphrase</span>
+              <input id="passphrase-input" type="password" data-i18n-placeholder="options.passphrasePlaceholder" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span data-i18n="options.lockPolicyLabel">Auto-lock</span>
+              <select id="lock-policy">
+                <option value="browser_close" data-i18n="options.lockBrowserClose">When browser closes</option>
+                <option value="30m" data-i18n="options.lock30m">After 30 minutes</option>
+                <option value="manual_only" data-i18n="options.lockManual">Ask every time</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="setting-row compact">
+            <span data-i18n="options.autoSyncLabel">Auto-sync after edits</span>
+            <span class="switch">
+              <input id="auto-sync" type="checkbox" />
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <!-- Fingerprint / Biometric Unlock (Touch ID / Windows Hello) -->
+          <div class="bio-box">
+            <div class="row-left">
+              <span class="row-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+                  <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+                  <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+                  <path d="M2 12a10 10 0 0 1 18-6" />
+                  <path d="M2 16h.01" />
+                  <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+                  <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+                  <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+                  <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+                </svg>
+              </span>
+              <div>
+                <div class="row-title" data-i18n="options.bioTitle">Fingerprint Unlock</div>
+                <div id="bio-status-sub" class="row-sub" data-i18n="options.bioSubOff">Unwrap session key via Touch ID / Windows Hello (passphrase never stored)</div>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button id="btn-bio-unlock" class="btn-secondary" data-i18n="options.bioUnlockBtn" hidden>Unlock with Fingerprint</button>
+              <button id="btn-bio-enroll" class="btn-secondary" data-i18n="options.bioEnableBtn">Enable</button>
+              <button id="btn-bio-disable" class="btn-ghost" data-i18n="options.bioDisableBtn" hidden>Remove</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="actions-row spread">
+            <div class="actions-row">
+              <button id="btn-unlock-session" class="btn-primary" data-i18n="options.btnUnlockSync">Unlock &amp; Sync</button>
+              <button id="btn-sync-now" class="btn-secondary" data-i18n="options.btnSyncNow">Sync now</button>
+              <button id="btn-test-sync" class="btn-ghost" data-i18n="options.btnTestSync">Test</button>
+              <button id="btn-save-sync" class="btn-ghost" data-i18n="options.btnSaveSync">Save</button>
+              <button id="btn-toggle-rotate" class="btn-ghost" data-i18n="options.btnChangePass">Change passphrase</button>
+              <button id="btn-lock-session" class="btn-ghost" data-i18n="options.btnLock">Lock</button>
+            </div>
+            <span id="sync-status-line" class="mini-note" data-i18n="options.notSyncedYet">Not synced yet</span>
+          </div>
+
+          <!-- Collapsible Change Passphrase panel -->
+          <div id="rotate-panel" class="rotate-panel" hidden>
+            <div class="sub-head">
+              <span class="sub-title" data-i18n="options.rotateTitle">Change Encryption Passphrase</span>
+            </div>
+            <div class="mini-note" data-i18n="options.rotateHint">Merges latest notes, re-encrypts with a fresh salt, and updates your cloud vault.</div>
+            <div class="grid-2">
+              <label class="field span-2">
+                <span data-i18n="options.rotateCurrent">Current passphrase (leave blank if unlocked)</span>
+                <input id="rotate-current" type="password" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span data-i18n="options.rotateNew">New passphrase</span>
+                <input id="rotate-new" type="password" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span data-i18n="options.rotateConfirm">Confirm new passphrase</span>
+                <input id="rotate-confirm" type="password" autocomplete="off" />
+              </label>
+            </div>
+            <div class="actions-row">
+              <button id="btn-rotate-submit" class="btn-primary" data-i18n="options.rotateSubmit">Re-encrypt &amp; Update</button>
+              <button id="btn-rotate-cancel" class="btn-ghost" data-i18n="common.cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Preferences & Backup -->
+    <section class="section">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span data-i18n="options.sectionPrefs">Preferences &amp; Backup</span>
+      </div>
+
+      <div class="card list-card">
+        <label class="setting-row">
+          <div class="row-left">
+            <span class="row-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </span>
+            <div>
+              <div class="row-title" data-i18n="options.feedIndicatorTitle">Feed badges</div>
+              <div class="row-sub" data-i18n="options.feedIndicatorSub">Show compact note tags next to noted users in timelines</div>
+            </div>
+          </div>
+          <span class="switch">
+            <input id="show-feed-indicator" type="checkbox" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="row-divider"></div>
+
+        <div class="setting-row">
+          <div class="row-left">
+            <span class="row-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M6 8h.01" /><path d="M10 8h.01" /><path d="M14 8h.01" /><path d="M18 8h.01" />
+                <path d="M8 12h.01" /><path d="M12 12h.01" /><path d="M16 12h.01" />
+                <path d="M7 16h10" />
+              </svg>
+            </span>
+            <div>
+              <div class="row-title" data-i18n="options.shortcutTitle">Quick note shortcut</div>
+              <div class="row-sub" data-i18n="options.shortcutSub">Open editor directly on any X profile</div>
+            </div>
+          </div>
+          <div class="actions-row">
+            <kbd id="shortcut-kbd" class="kbd-badge">Alt+Shift+N</kbd>
+            <button id="btn-open-shortcuts" class="btn-secondary" data-i18n="options.shortcutConfigBtn">Customize</button>
+          </div>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <div class="setting-row">
+          <div class="row-left">
+            <span class="row-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                <path d="M2 12h20" />
+              </svg>
+            </span>
+            <div>
+              <div class="row-title" data-i18n="options.languageTitle">Language</div>
+              <div class="row-sub" data-i18n="options.languageSub">Follow browser locale or switch manually</div>
+            </div>
+          </div>
+          <select id="language-select" class="compact-select">
+            <option value="auto" data-i18n="options.langAuto">Follow browser</option>
+            <option value="zh_CN" data-i18n="options.langZh">简体中文</option>
+            <option value="en" data-i18n="options.langEn">English</option>
+          </select>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <div class="setting-row">
+          <div class="row-left">
+            <span class="row-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </span>
+            <div>
+              <div class="row-title" data-i18n="options.exportTitle">Export Backup</div>
+              <div class="row-sub" data-i18n="options.exportSub">Plaintext JSON or encrypted snapshot</div>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button id="btn-export-plain" class="btn-secondary" data-i18n="options.exportPlainBtn">JSON</button>
+            <button id="btn-export-encrypted" class="btn-secondary" data-i18n="options.exportEncBtn">Encrypted</button>
+          </div>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <div class="setting-row">
+          <div class="row-left">
+            <span class="row-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </span>
+            <div>
+              <div class="row-title" data-i18n="options.importTitle">Import &amp; Restore</div>
+              <div class="row-sub" data-i18n="options.importSub">Auto-detects plaintext and encrypted files</div>
+            </div>
+          </div>
+          <div class="actions-row">
+            <select id="import-mode" class="compact-select">
+              <option value="merge" data-i18n="options.importMerge">Merge by time</option>
+              <option value="replace" data-i18n="options.importReplace">Replace local</option>
+            </select>
+            <label class="btn-secondary file-btn">
+              <span data-i18n="options.importChooseFile">Choose file</span>
+              <input id="import-file" type="file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer" data-i18n="options.footer">
+      Local-first · Zero tracking · On-demand host permissions only
+    </footer>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

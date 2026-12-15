@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "XNotes — Private Notes for X (Twitter)",
+    "description": "Extension name shown in Chrome and Chrome Web Store"
+  },
+  "extDescription": {
+    "message": "Local-first, AES-256-GCM E2EE private notes for X/Twitter bound by permanent user ID. Sync via WebDAV, S3, or Google Drive.",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "XNotes — Private Notes",
+    "description": "Toolbar icon tooltip"
+  },
+  "cmdOpenProfileNote": {
+    "message": "Open private note editor on current X profile",
+    "description": "Keyboard shortcut description"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "XNotes — X / Twitter 私人备注",
+    "description": "Extension name shown in Chrome and Chrome Web Store"
+  },
+  "extDescription": {
+    "message": "本地优先、端到端加密的 X / Twitter 用户私人备注。按永久用户 ID 绑定，改名不丢，支持 WebDAV / S3 / Google Drive 自有云同步。",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "XNotes — 私人备注",
+    "description": "Toolbar icon tooltip"
+  },
+  "cmdOpenProfileNote": {
+    "message": "打开当前 X 主页用户的私人备注编辑器",
+    "description": "Keyboard shortcut description"
+  }
+}

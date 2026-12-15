@@ -1,0 +1,97 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_extName__",
+  "version": "0.2.0",
+  "description": "__MSG_extDescription__",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl9NBD9xrjyN3tH+i46CX4yTkp6MbmGngdm/kYyKrn2z5iXMnFQ0HMduBGwZonwnOI/wAFBw9rqYVYfOrImYAlVhwHMdiqqobhP8wBBRWa/Yex5Es6kzWFej9YcxSFi5Y+bwpYV63EZyXWJRuFQsDLynisflxGkdQunb3HYK6WZWJl7CwwcGduu+/Cvhe0kkgqNnNFe3fsnkTw2UaXVTGwYwmVAdBdusP3FsTgrXZ9r2d29mNtpIK+mKCmFF4mITKkPxinFiFqOJS6+bG8Kliv7BfjjYNIGwKvarJ2ZPym0lzvNhJ76W5xagSyFvBJO199XvrrapqrU6eB26XuwFNJQIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "oauth2": {
+    "client_id": "9326190001-5k7s5fa13ekncs9un9um71etgh29m4ab.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.appdata"
+    ]
+  },
+  "externally_connectable": {
+    "matches": [
+      "https://xiaomaolu.github.io/xnotes-site/*"
+    ]
+  },
+  "commands": {
+    "open-profile-note": {
+      "suggested_key": {
+        "default": "Alt+Shift+N",
+        "mac": "Alt+Shift+N"
+      },
+      "description": "__MSG_cmdOpenProfileNote__"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "__MSG_actionTitle__",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "main-world-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/AlloVariableFriendly.woff2"
+      ],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ]
+    }
+  ]
+}
