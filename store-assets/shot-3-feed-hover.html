@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    @font-face {
+      font-family: "Allo";
+      src: url("../dist/fonts/AlloVariableFriendly.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1280px;
+      height: 800px;
+      overflow: hidden;
+      font-family: "Allo", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: #0c0d0f;
+      color: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 54px 66px;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+    .grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 54px;
+      align-items: center;
+    }
+    .left { display: flex; flex-direction: column; gap: 20px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 13px;
+      border-radius: 7px;
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      background: #161719;
+      font-size: 13px;
+      color: #d4d4d8;
+    }
+    .led {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    h1 {
+      font-size: 44px;
+      line-height: 1.13;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+    .sub {
+      font-size: 17px;
+      line-height: 1.6;
+      color: #a1a1aa;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      background: #141619;
+      color: #e4e4e7;
+    }
+    .feed-frame {
+      background: #000000;
+      border: 1px solid #2f3336;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+    .tweet {
+      display: flex;
+      gap: 13px;
+      padding: 20px 24px;
+      border-bottom: 1px solid #2f3336;
+    }
+    .tweet:last-child { border-bottom: none; }
+    .av {
+      width: 42px;
+      height: 42px;
+      border-radius: 99px;
+      background: #202327;
+      color: #e7e9ea;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tw-body { flex: 1; min-width: 0; }
+    .tw-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .tw-name { font-size: 15px; font-weight: 700; color: #e7e9ea; }
+    .tw-handle { font-size: 14px; color: #71767b; }
+    .feed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px 0 7px;
+      border-radius: 5px;
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      background: #161719;
+      color: #e6e7e9;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+    .tw-text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #d9dce0;
+    }
+    .hovercard {
+      margin-top: 14px;
+      width: 340px;
+      background: #000000;
+      border: 1px solid #2f3336;
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 42px rgba(0, 0, 0, 0.85);
+    }
+    .hc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .hc-follow {
+      padding: 5px 13px;
+      border-radius: 99px;
+      border: 1px solid #536471;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #eff3f4;
+    }
+    .hc-strip {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      background: #161719;
+    }
+    .hc-strip-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #8e95a0;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .hc-strip-text {
+      font-size: 12.5px;
+      color: #eef1f6;
+      line-height: 1.45;
+    }
+    .hc-tags {
+      display: flex;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .hc-tag {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d4d7dc;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="left">
+      <div class="badge"><span class="led" style="background:#10b981;box-shadow:0 0 6px rgba(16,185,129,0.6);"></span>Timeline &amp; HoverCard</div>
+      <h1>Instant context right in your feed.</h1>
+      <p class="sub">Compact dashed tags appear next to noted accounts in your timeline and HoverCards — never cluttering X, always one hover away.</p>
+      <div class="legend">
+        <span class="legend-item"><span class="led" style="background:#ff5500;"></span>Founder</span>
+        <span class="legend-item"><span class="led" style="background:#10b981;"></span>Investor</span>
+        <span class="legend-item"><span class="led" style="background:#3b82f6;"></span>Designer</span>
+        <span class="legend-item"><span class="led" style="background:#ef4444;"></span>Watchlist</span>
+        <span class="legend-item"><span class="led" style="background:#71717a;"></span>Archive</span>
+      </div>
+    </div>
+
+    <div class="feed-frame">
+      <div class="tweet">
+        <div class="av">ML</div>
+        <div class="tw-body">
+          <div class="tw-head">
+            <span class="tw-name">Maya Lin</span>
+            <span class="tw-handle">@mayalin_ai · 2h</span>
+            <span class="feed-badge"><span class="led" style="background:#10b981;box-shadow:0 0 5px rgba(16,185,129,0.6);"></span>Seed VC · Short pitch</span>
+          </div>
+          <div class="tw-text">Looking for developer tools built with local-first architecture and zero vendor lock-in. DMs are open this week.</div>
+        </div>
+      </div>
+
+      <div class="tweet">
+        <div class="av">KS</div>
+        <div class="tw-body">
+          <div class="tw-head">
+            <span class="tw-name">Kenji Sato</span>
+            <span class="tw-handle">@kenji_ui · 5h</span>
+            <span class="feed-badge"><span class="led" style="background:#3b82f6;box-shadow:0 0 5px rgba(59,130,246,0.6);"></span>Design Systems</span>
+          </div>
+          <div class="tw-text">Industrial hardware details — dashed hairline borders, crisp tabular numerals, a single signal LED — age better than gradients.</div>
+
+          <div class="hovercard">
+            <div class="hc-top">
+              <div class="av" style="width:44px;height:44px;">KS</div>
+              <div class="hc-follow">Following</div>
+            </div>
+            <div class="tw-name" style="font-size:14.5px;">Kenji Sato</div>
+            <div class="tw-handle" style="font-size:12.5px;">@kenji_ui</div>
+            <div class="hc-strip">
+              <div class="hc-strip-head">
+                <span style="display:inline-flex;align-items:center;gap:5px;"><span class="led" style="background:#3b82f6;box-shadow:0 0 5px rgba(59,130,246,0.6);"></span>NOTE</span>
+                <span>Edit</span>
+              </div>
+              <div class="hc-strip-text">Great design system threads. Shared Braun UI references; check his blog before our next redesign.</div>
+              <div class="hc-tags">
+                <span class="hc-tag">#design</span>
+                <span class="hc-tag">#typography</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tweet">
+        <div class="av">AR</div>
+        <div class="tw-body">
+          <div class="tw-head">
+            <span class="tw-name">Alex Rivera</span>
+            <span class="tw-handle">@arivera_dev · 8h</span>
+            <span class="feed-badge"><span class="led" style="background:#ff5500;box-shadow:0 0 5px rgba(255,85,0,0.6);"></span>Indie Founder</span>
+          </div>
+          <div class="tw-text">Shipped WebAuthn PRF unlock today — hardware-backed key wrapping with zero passwords on disk.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

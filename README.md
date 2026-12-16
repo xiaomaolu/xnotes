@@ -7,6 +7,29 @@
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-18181b?style=flat-square)](https://chromewebstore.google.com/detail/iaijciacfkcamckifkoanofgkhgjjpjm)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ff5500?style=flat-square)](./LICENSE)
 
+<p align="center">
+  <img src="./store-assets/screenshot-1-1280x800.png" alt="XNotes on X Profile — Permanent ID binding, 5 LED colors & keyboard workflow" width="100%" />
+</p>
+
+---
+
+## Preview / 界面预览
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./store-assets/screenshot-3-feed-hover.png" alt="Timeline badges and HoverCard note strip" />
+      <br />
+      <sub><strong>Timeline &amp; HoverCard</strong> — Compact dashed badges with 5 LED indicator colors right in your feed</sub>
+    </td>
+    <td width="50%">
+      <img src="./store-assets/screenshot-2-1280x800.png" alt="Encrypted Cloud Sync and Instant Popup Search" />
+      <br />
+      <sub><strong>BYOC E2EE Sync &amp; Popup Search</strong> — Google Drive / WebDAV / S3 + Touch ID / Windows Hello</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## Features / 核心特性

@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <style>
+    @font-face {
+      font-family: "Allo";
+      src: url("../dist/fonts/AlloVariableFriendly.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 1280px;
       height: 800px;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Allo", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: #0c0d0f;
       color: #f4f4f5;
       display: flex;
@@ -16,6 +22,7 @@
       justify-content: center;
       padding: 56px 68px;
       -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
     }
     .grid {
       width: 100%;
@@ -35,7 +42,6 @@
       border-radius: 7px;
       border: 1px dashed rgba(255, 255, 255, 0.28);
       background: #161719;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       color: #d4d4d8;
     }
@@ -53,7 +59,7 @@
       font-weight: 700;
     }
     .sub {
-      font-size: 18px;
+      font-size: 17.5px;
       line-height: 1.6;
       color: #a1a1aa;
     }
@@ -61,13 +67,13 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .pt {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 15px;
+      font-size: 14.5px;
       color: #e4e4e7;
     }
     .pt-dot {
@@ -77,6 +83,16 @@
       background: #10b981;
       flex-shrink: 0;
     }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px dashed rgba(255, 255, 255, 0.3);
+      background: #181a1f;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f4f4f5;
+    }
     .mock {
       background: #000000;
       border: 1px solid #2f3336;
@@ -85,29 +101,29 @@
       box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
     }
     .banner {
-      height: 130px;
+      height: 120px;
       background: linear-gradient(125deg, #18181b 0%, #27272a 55%, #111317 100%);
     }
     .profile {
-      padding: 0 28px 28px;
+      padding: 0 28px 26px;
     }
     .top-row {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      margin-top: -46px;
-      margin-bottom: 16px;
+      margin-top: -44px;
+      margin-bottom: 14px;
     }
     .avatar {
-      width: 92px;
-      height: 92px;
+      width: 88px;
+      height: 88px;
       border-radius: 99px;
       background: #27272a;
       border: 4px solid #000000;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
       color: #f4f4f5;
     }
@@ -123,7 +139,6 @@
       border: 1px dashed rgba(255, 255, 255, 0.34);
       background: #161719;
       color: #f4f4f5;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       font-weight: 600;
       display: inline-flex;
@@ -141,15 +156,15 @@
       display: inline-flex;
       align-items: center;
     }
-    .name { font-size: 22px; font-weight: 800; }
-    .handle { font-size: 15px; color: #71767b; margin-top: 2px; }
-    .bio { font-size: 15px; color: #e7e9ea; margin-top: 12px; line-height: 1.5; }
+    .name { font-size: 21px; font-weight: 800; }
+    .handle { font-size: 14.5px; color: #71767b; margin-top: 2px; }
+    .bio { font-size: 14.5px; color: #e7e9ea; margin-top: 10px; line-height: 1.5; }
     .popover {
-      margin-top: 22px;
+      margin-top: 18px;
       background: #131518;
       border: 1px dashed rgba(255, 255, 255, 0.28);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 17px 19px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
     }
     .pop-head {
@@ -167,7 +182,6 @@
     }
     .was {
       display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11.5px;
       color: #f59e0b;
       background: rgba(245, 158, 11, 0.12);
@@ -177,17 +191,17 @@
       margin-bottom: 10px;
     }
     .pop-body {
-      font-size: 15px;
-      line-height: 1.6;
+      font-size: 14.5px;
+      line-height: 1.58;
       color: #f4f4f5;
     }
     .tags {
       display: flex;
+      align-items: center;
       gap: 7px;
       margin-top: 12px;
     }
     .tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       padding: 3px 9px;
       border-radius: 5px;
@@ -195,13 +209,36 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #e4e4e7;
     }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+    }
+    .swatch.active {
+      border-color: #f4f4f5;
+    }
+    .swatch span {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      display: block;
+    }
     .pop-foot {
-      margin-top: 14px;
+      margin-top: 13px;
       padding-top: 10px;
       border-top: 1px dashed rgba(255, 255, 255, 0.10);
       display: flex;
       justify-content: space-between;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       color: #8e95a0;
     }
@@ -210,13 +247,13 @@
 <body>
   <div class="grid">
     <div class="left">
-      <div class="badge"><span class="led"></span>XNotes · Chrome MV3</div>
+      <div class="badge"><span class="led"></span>XNotes v0.2 · Chrome MV3</div>
       <h1>Private notes for X, bound by permanent ID.</h1>
       <p class="sub">Remember who everyone is even after they change their @handle. Local-first, zero tracking, zero vendor servers.</p>
       <div class="points">
-        <div class="pt"><span class="pt-dot"></span>Never lost on rename — tracks former @handles automatically</div>
-        <div class="pt"><span class="pt-dot"></span>Minimalist badges on Profile, HoverCard &amp; Feed</div>
-        <div class="pt"><span class="pt-dot"></span>Press Tab to quick-fill display name, auto-save &amp; tags</div>
+        <div class="pt"><span class="pt-dot"></span><span>Never lost on rename — tracks former @handles automatically</span></div>
+        <div class="pt"><span class="pt-dot"></span><span>5 Braun-style LED indicator colors across Profile, Feed &amp; HoverCard</span></div>
+        <div class="pt"><span class="pt-dot"></span><span>Keyboard-first: <span class="kbd">Alt+Shift+N</span> open · <span class="kbd">Tab</span> fill · <span class="kbd">⌘↵</span> save</span></div>
       </div>
     </div>
 
@@ -236,8 +273,8 @@
 
         <div class="popover">
           <div class="pop-head">
-            <div class="pop-left"><span class="led"></span>Alex Rivera <span style="color:#8e95a0;font-weight:400;font-family:ui-monospace,monospace;font-size:12px;">@arivera_dev</span></div>
-            <span style="font-size:12px;color:#10b981;font-family:ui-monospace,monospace;">● Auto-saved</span>
+            <div class="pop-left"><span class="led"></span>Alex Rivera <span style="color:#8e95a0;font-weight:400;font-size:12px;">@arivera_dev</span></div>
+            <span style="font-size:12px;color:#10b981;">● Auto-saved</span>
           </div>
           <div class="was">WAS @alex_codes</div>
           <div class="pop-body">Met at Tokyo Indie Meetup. Great insights on WebCrypto sync architecture &amp; local-first tools. Replies fast on DM.</div>
@@ -245,6 +282,13 @@
             <span class="tag">#founder</span>
             <span class="tag">#local-first</span>
             <span class="tag">#met-irl</span>
+          </div>
+          <div class="color-row">
+            <span class="swatch active"><span style="background:#ff5500;box-shadow:0 0 6px rgba(255,85,0,0.6);"></span></span>
+            <span class="swatch"><span style="background:#10b981;"></span></span>
+            <span class="swatch"><span style="background:#3b82f6;"></span></span>
+            <span class="swatch"><span style="background:#ef4444;"></span></span>
+            <span class="swatch"><span style="background:#71717a;"></span></span>
           </div>
           <div class="pop-foot">
             <span>ID 1482930192</span>

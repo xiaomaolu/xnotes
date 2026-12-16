@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <style>
+    @font-face {
+      font-family: "Allo";
+      src: url("../dist/fonts/AlloVariableFriendly.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 1280px;
       height: 800px;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Allo", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: #f7f7f8;
       color: #18181b;
       display: flex;
@@ -16,13 +22,14 @@
       justify-content: center;
       padding: 56px 68px;
       -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
     }
     .grid {
       width: 100%;
       height: 100%;
       display: grid;
-      grid-template-columns: 1fr 440px;
-      gap: 56px;
+      grid-template-columns: 1fr 420px;
+      gap: 52px;
       align-items: center;
     }
     .right { display: flex; flex-direction: column; gap: 20px; }
@@ -35,7 +42,6 @@
       border-radius: 7px;
       border: 1px dashed rgba(24, 24, 27, 0.28);
       background: #ffffff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       color: #27272a;
     }
@@ -52,13 +58,27 @@
       font-weight: 700;
     }
     .sub {
-      font-size: 17.5px;
+      font-size: 17px;
       line-height: 1.6;
       color: #52525b;
     }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mini-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      color: #27272a;
+    }
     .cards {
       display: flex;
-      gap: 22px;
+      gap: 20px;
       align-items: stretch;
     }
     .panel {
@@ -66,11 +86,11 @@
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.09);
       border-radius: 20px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
     .panel-title {
       font-size: 15px;
@@ -78,14 +98,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .pill {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       padding: 3px 10px;
       border-radius: 99px;
       border: 1px solid rgba(16, 185, 129, 0.35);
       color: #059669;
+      white-space: nowrap;
     }
     .providers {
       display: grid;
@@ -93,11 +115,11 @@
       gap: 8px;
     }
     .prov {
-      padding: 12px 10px;
+      padding: 11px 9px;
       border-radius: 12px;
       border: 1px solid rgba(0, 0, 0, 0.09);
       background: #f4f4f5;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
     }
     .prov.active {
@@ -108,7 +130,7 @@
     .prov small {
       display: block;
       font-weight: 400;
-      font-size: 11px;
+      font-size: 10.5px;
       opacity: 0.7;
       margin-top: 2px;
     }
@@ -116,21 +138,37 @@
       background: #131518;
       color: #e4e4e7;
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.62;
+    }
+    .bio-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #f4f4f5;
+      border: 1px dashed rgba(24, 24, 27, 0.22);
       font-size: 12px;
-      line-height: 1.65;
+      font-weight: 600;
+    }
+    .bio-tag {
+      font-size: 11px;
+      color: #059669;
     }
     .search-box {
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 99px;
       background: #f4f4f5;
       border: 1px solid rgba(0, 0, 0, 0.08);
-      font-size: 13px;
+      font-size: 12.5px;
       color: #52525b;
     }
     .note-row {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 12px;
       border: 1px solid rgba(0, 0, 0, 0.08);
       display: flex;
@@ -140,17 +178,28 @@
     .nr-top {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 13px;
       font-weight: 600;
     }
+    .nr-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      display: inline-block;
+    }
     .nr-body {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #3f3f46;
       line-height: 1.45;
     }
     .tag {
       display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       padding: 2px 7px;
       border-radius: 5px;
@@ -178,26 +227,39 @@
   "iv": "fresh_96bit_nonce",
   "ciphertext": "base64..."
 }</div>
-        <div style="font-size:12.5px;color:#71717a;line-height:1.5;">
-          Passphrase never stored on disk. Server only sees encrypted ciphertext. Conflicts merge automatically by timestamp with tombstone deletes.
+        <div class="bio-strip">
+          <span>Touch ID / Windows Hello</span>
+          <span class="bio-tag">WebAuthn PRF ✓</span>
+        </div>
+        <div style="font-size:12px;color:#71717a;line-height:1.5;">
+          Passphrase never written to disk. Action-driven sync (zero background polling) with LWW + tombstone deletes.
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-title"><span>Instant Popup Search</span><span style="font-size:12px;color:#71717a;">142 notes</span></div>
-        <div class="search-box">Search notes, @handle, past names, or ID...</div>
+        <div class="search-box">Search notes, @handle, former names, or ID...</div>
         <div class="note-row">
-          <div class="nr-top"><span>Alex Rivera <span style="color:#71717a;font-weight:400;">@arivera_dev</span></span><span style="color:#18181b;">Profile ↗</span></div>
+          <div class="nr-top">
+            <span class="nr-user"><span class="dot" style="background:#ff5500;"></span>Alex Rivera <span style="color:#71717a;font-weight:400;">@arivera_dev</span></span>
+            <span style="color:#18181b;font-size:12px;">Profile ↗</span>
+          </div>
           <div class="nr-body">Met at Tokyo Indie Meetup. Building local-first browser tools.</div>
           <div><span class="tag">#founder</span><span class="tag">#local-first</span></div>
         </div>
         <div class="note-row">
-          <div class="nr-top"><span>Maya Lin <span style="color:#71717a;font-weight:400;">@mayalin_ai</span></span><span style="color:#18181b;">Profile ↗</span></div>
+          <div class="nr-top">
+            <span class="nr-user"><span class="dot" style="background:#10b981;"></span>Maya Lin <span style="color:#71717a;font-weight:400;">@mayalin_ai</span></span>
+            <span style="color:#18181b;font-size:12px;">Profile ↗</span>
+          </div>
           <div class="nr-body">Early-stage investor · prefers short 3-line product notes.</div>
           <div><span class="tag">#vc</span><span class="tag">#priority</span></div>
         </div>
         <div class="note-row">
-          <div class="nr-top"><span>Kenji Sato <span style="color:#71717a;font-weight:400;">@kenji_ui</span></span><span style="color:#18181b;">Profile ↗</span></div>
+          <div class="nr-top">
+            <span class="nr-user"><span class="dot" style="background:#3b82f6;"></span>Kenji Sato <span style="color:#71717a;font-weight:400;">@kenji_ui</span></span>
+            <span style="color:#18181b;font-size:12px;">Profile ↗</span>
+          </div>
           <div class="nr-body">Great design system threads. Check blog before redesign.</div>
           <div><span class="tag">#design</span></div>
         </div>
@@ -208,6 +270,11 @@
       <div class="badge"><span class="led"></span>Bring Your Own Cloud</div>
       <h1>Zero vendor lock-in. Truly end-to-end encrypted.</h1>
       <p class="sub">Sync across desktop browsers using your own Google Drive, WebDAV, or S3 bucket. Export plaintext or encrypted JSON backups anytime.</p>
+      <div class="chips">
+        <span class="mini-chip">MIT Open Source</span>
+        <span class="mini-chip">EN / 简体中文</span>
+        <span class="mini-chip">Zero Tracking</span>
+      </div>
     </div>
   </div>
 </body>
