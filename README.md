@@ -5,7 +5,7 @@
 > 本地优先、端到端加密的 X / Twitter 私人备注 Chrome 插件：按永久数字用户 ID 绑定，改名不丢，零追踪、无厂商服务器。
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-18181b?style=flat-square)](https://chromewebstore.google.com/detail/iaijciacfkcamckifkoanofgkhgjjpjm)
-[![License: MIT](https://img.shields.io/badge/License-MIT-ff5500?style=flat-square)](./LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-ff5500?style=flat-square)](./LICENSE)
 
 <p align="center">
   <img src="./store-assets/screenshot-1-1280x800.png" alt="XNotes on X Profile — Permanent ID binding, 5 LED colors & keyboard workflow" width="100%" />
@@ -76,4 +76,4 @@ Load in Chrome:
 
 - **Chrome Web Store**: https://chromewebstore.google.com/detail/iaijciacfkcamckifkoanofgkhgjjpjm
 - **Homepage & Privacy Policy**: https://xiaomaolu.github.io/xnotes-site/
-- **License**: [MIT](./LICENSE) (bundled `Allo` variable font is licensed under OFL-1.1)
+- **License**: [MIT + NO CLAUDE (MITNC-1.0)](./LICENSE) covers original XNotes work. The bundled `Allo` font remains under OFL-1.1. Previously distributed MIT copies retain their original terms.

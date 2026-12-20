@@ -2,6 +2,7 @@
   "name": "x-private-notes",
   "version": "0.2.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Local-first, end-to-end encrypted private notes for X (Twitter) users bound by permanent user ID.",
   "type": "module",
   "scripts": {
