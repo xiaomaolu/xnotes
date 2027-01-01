@@ -346,6 +346,8 @@ body {
 }
 
 .avatar {
+  position: relative;
+  overflow: hidden;
   width: 28px;
   height: 28px;
   border-radius: 9px;
@@ -358,6 +360,15 @@ body {
   font-size: 11px;
   font-weight: 600;
   flex-shrink: 0;
+}
+
+.avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .user-meta { min-width: 0; }

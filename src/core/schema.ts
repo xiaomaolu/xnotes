@@ -31,6 +31,21 @@ export function getNoteColorStyle(color?: NoteColor): { hex: string; glow: strin
   return NOTE_COLOR_STYLE[resolveNoteColor(color)];
 }
 
+export function normalizeAvatarUrl(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 512) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return undefined;
+    const host = parsed.hostname.toLowerCase();
+    if (host !== 'pbs.twimg.com' && host !== 'abs.twimg.com') return undefined;
+    return parsed.href;
+  } catch {
+    return undefined;
+  }
+}
+
 export interface UserNote {
   /** X permanent numeric user ID (rest_id) */
   userId: string;
@@ -40,6 +55,8 @@ export interface UserNote {
   tags: string[];
   /** Optional subtle LED indicator color (omitted means default 'orange') */
   color?: NoteColor;
+  /** Latest observed X avatar URL (https://pbs.twimg.com/...) */
+  avatarUrl?: string;
   /** Latest observed screen_name (without leading '@') */
   lastScreenName: string;
   /** Latest observed display name */
@@ -61,6 +78,7 @@ export interface HandleCacheEntry {
   userId: string;
   screenName: string;
   displayName: string;
+  avatarUrl?: string;
   seenAt: number;
 }
 
@@ -262,6 +280,7 @@ function notesSemanticallyEqual(a: UserNote, b: UserNote): boolean {
     a.userId !== b.userId ||
     a.note !== b.note ||
     resolveNoteColor(a.color) !== resolveNoteColor(b.color) ||
+    (a.avatarUrl ?? '') !== (b.avatarUrl ?? '') ||
     a.lastScreenName !== b.lastScreenName ||
     a.lastDisplayName !== b.lastDisplayName ||
     a.createdAt !== b.createdAt ||
@@ -330,12 +349,17 @@ export function mergeNoteDatabases(local: NotesDatabase, remote: NotesDatabase):
       );
 
       const color = winner.deletedAt !== null ? undefined : normalizeNoteColor(winner.color);
+      const avatarUrl =
+        winner.deletedAt !== null
+          ? undefined
+          : normalizeAvatarUrl(winner.avatarUrl) ?? normalizeAvatarUrl(loser.avatarUrl);
 
       const combined: UserNote = {
         userId,
         note: winner.deletedAt !== null ? '' : winner.note,
         tags: winner.deletedAt !== null ? [] : normalizeTags(winner.tags),
         ...(color ? { color } : {}),
+        ...(avatarUrl ? { avatarUrl } : {}),
         lastScreenName,
         lastDisplayName,
         formerScreenNames,
@@ -394,12 +418,14 @@ export function parseNotesDatabase(raw: unknown): NotesDatabase {
       ? item.tags.filter((x): x is string => typeof x === 'string')
       : [];
     const color = deletedAt !== null ? undefined : normalizeNoteColor(item.color);
+    const avatarUrl = deletedAt !== null ? undefined : normalizeAvatarUrl(item.avatarUrl);
 
     notes[userId] = {
       userId,
       note: deletedAt !== null ? '' : typeof item.note === 'string' ? item.note : '',
       tags: deletedAt !== null ? [] : normalizeTags(rawTags),
       ...(color ? { color } : {}),
+      ...(avatarUrl ? { avatarUrl } : {}),
       lastScreenName,
       lastDisplayName,
       formerScreenNames: mergeFormerHandles(lastScreenName, rawFormer),

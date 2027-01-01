@@ -3,6 +3,7 @@ import { sendRuntimeMessage } from '../core/messages';
 import {
   DEFAULT_NOTE_COLOR,
   getNoteColorStyle,
+  normalizeAvatarUrl,
   NOTE_COLORS,
   resolveNoteColor,
   type BackupMeta,
@@ -215,11 +216,20 @@ function renderTags(): void {
   });
 }
 
+function renderAvatarHtml(item: UserNote): string {
+  const initials = escapeHtml(initialsOf(item.lastDisplayName, item.lastScreenName));
+  const safeAvatar = normalizeAvatarUrl(item.avatarUrl);
+  if (!safeAvatar) {
+    return `<div class="avatar">${initials}</div>`;
+  }
+  return `<div class="avatar"><span>${initials}</span><img class="avatar-img" src="${escapeHtml(safeAvatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" /></div>`;
+}
+
 function renderNoteCard(item: UserNote): string {
   const isEditing = editingUserId === item.userId;
   const handleDisplay = item.lastScreenName ? `@${item.lastScreenName}` : `ID ${item.userId}`;
   const displayName = item.lastDisplayName || handleDisplay;
-  const initials = escapeHtml(initialsOf(item.lastDisplayName, item.lastScreenName));
+  const avatarHtml = renderAvatarHtml(item);
   const led = getNoteColorStyle(isEditing ? editingColor : item.color);
   const formerHtml =
     item.formerScreenNames.length > 0
@@ -237,7 +247,7 @@ function renderNoteCard(item: UserNote): string {
       <article class="note-item" data-uid="${escapeHtml(item.userId)}">
         <div class="note-top">
           <div class="user-row">
-            <div class="avatar">${initials}</div>
+            ${avatarHtml}
             <div class="user-meta">
               <div class="user-line">
                 <span class="led-dot" data-role="card-led" style="background:${led.hex};box-shadow:0 0 5px ${led.glow};"></span>
@@ -269,7 +279,7 @@ function renderNoteCard(item: UserNote): string {
     <article class="note-item" data-uid="${escapeHtml(item.userId)}">
       <div class="note-top">
         <div class="user-row">
-          <div class="avatar">${initials}</div>
+          ${avatarHtml}
           <div class="user-meta">
             <div class="user-line">
               <span class="led-dot" style="background:${led.hex};box-shadow:0 0 5px ${led.glow};"></span>
@@ -319,6 +329,12 @@ function renderList(): void {
   }
 
   elNotesList.innerHTML = filtered.map(renderNoteCard).join('');
+
+  elNotesList.querySelectorAll<HTMLImageElement>('.avatar-img').forEach((img) => {
+    img.addEventListener('error', () => {
+      img.remove();
+    });
+  });
 
   elNotesList.querySelectorAll<HTMLElement>('.note-item').forEach((card) => {
     const uid = card.dataset.uid;

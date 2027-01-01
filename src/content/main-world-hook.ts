@@ -11,9 +11,24 @@
     userId: string;
     screenName: string;
     displayName: string;
+    avatarUrl?: string;
   }
 
-  const emittedCache = new Map<string, string>(); // screenNameLower -> `${userId}|${displayName}`
+  const emittedCache = new Map<string, string>(); // screenNameLower -> `${userId}|${displayName}|${avatarUrl}`
+
+  function extractAvatarUrl(
+    obj: Record<string, unknown>,
+    legacy?: Record<string, unknown>,
+  ): string | undefined {
+    const avatarObj = obj.avatar as Record<string, unknown> | undefined;
+    const raw =
+      (typeof avatarObj?.image_url === 'string' && avatarObj.image_url) ||
+      (typeof legacy?.profile_image_url_https === 'string' && legacy.profile_image_url_https) ||
+      (typeof obj.profile_image_url_https === 'string' && obj.profile_image_url_https) ||
+      '';
+    if (!raw || !raw.startsWith('https://')) return undefined;
+    return raw;
+  }
 
   function extractUsersFromJson(root: unknown): ObservedUser[] {
     const found = new Map<string, ObservedUser>();
@@ -54,7 +69,14 @@
             (typeof legacy?.name === 'string' && legacy.name) ||
             (typeof core?.name === 'string' && core.name) ||
             '';
-          found.set(rawId, { userId: rawId, screenName, displayName });
+          const avatarUrl = extractAvatarUrl(obj, legacy);
+          const prev = found.get(rawId);
+          found.set(rawId, {
+            userId: rawId,
+            screenName,
+            displayName: displayName || prev?.displayName || '',
+            ...(avatarUrl || prev?.avatarUrl ? { avatarUrl: avatarUrl || prev?.avatarUrl } : {}),
+          });
         }
       }
 
@@ -72,7 +94,7 @@
     const fresh: ObservedUser[] = [];
     for (const u of users) {
       const key = u.screenName.toLowerCase();
-      const sig = `${u.userId}|${u.displayName}`;
+      const sig = `${u.userId}|${u.displayName}|${u.avatarUrl ?? ''}`;
       if (emittedCache.get(key) !== sig) {
         emittedCache.set(key, sig);
         fresh.push(u);

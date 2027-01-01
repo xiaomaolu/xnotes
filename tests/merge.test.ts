@@ -14,6 +14,7 @@ function makeNote(partial: Partial<UserNote> & { userId: string }): UserNote {
     note: partial.note ?? '',
     tags: partial.tags ?? [],
     ...(partial.color ? { color: partial.color } : {}),
+    ...(partial.avatarUrl ? { avatarUrl: partial.avatarUrl } : {}),
     lastScreenName: partial.lastScreenName ?? 'user',
     lastDisplayName: partial.lastDisplayName ?? 'User',
     formerScreenNames: partial.formerScreenNames ?? [],
@@ -192,5 +193,52 @@ describe('Tombstone LWW merge and schema validation', () => {
     const merged = mergeNoteDatabases(parsed, remote);
     expect(merged.changedLocal).toBe(true);
     expect(merged.merged.notes['777'].color).toBe('blue');
+  });
+
+  it('validates twimg.com avatar URLs and preserves them across LWW merge', () => {
+    const parsed = parseNotesDatabase({
+      schemaVersion: 1,
+      notes: {
+        '881': {
+          userId: '881',
+          note: 'Has real avatar',
+          tags: [],
+          avatarUrl: 'https://pbs.twimg.com/profile_images/12345/abc_normal.jpg',
+          lastScreenName: 'alice',
+          updatedAt: 2000,
+        },
+        '882': {
+          userId: '882',
+          note: 'Untrusted URL stripped',
+          tags: [],
+          avatarUrl: 'https://evil.example.com/tracker.png',
+          lastScreenName: 'bob',
+          updatedAt: 2000,
+        },
+      },
+    });
+    expect(parsed.notes['881'].avatarUrl).toBe(
+      'https://pbs.twimg.com/profile_images/12345/abc_normal.jpg',
+    );
+    expect(parsed.notes['882'].avatarUrl).toBeUndefined();
+
+    // Newer note from a device without avatar must still retain loser's captured avatar
+    const remote: NotesDatabase = {
+      schemaVersion: SCHEMA_VERSION,
+      notes: {
+        '881': makeNote({
+          userId: '881',
+          note: 'Updated text without avatar',
+          lastScreenName: 'alice',
+          updatedAt: 5000,
+        }),
+      },
+    };
+    const merged = mergeNoteDatabases(parsed, remote);
+    expect(merged.merged.notes['881'].note).toBe('Updated text without avatar');
+    expect(merged.merged.notes['881'].avatarUrl).toBe(
+      'https://pbs.twimg.com/profile_images/12345/abc_normal.jpg',
+    );
+    expect(merged.changedRemote).toBe(true);
   });
 });

@@ -6,6 +6,7 @@ import {
   isActiveNote,
   mergeFormerHandles,
   mergeNoteDatabases,
+  normalizeAvatarUrl,
   normalizeNoteColor,
   normalizeScreenName,
   normalizeTags,
@@ -57,6 +58,7 @@ export interface UpsertNoteInput {
   note: string;
   tags: string[];
   color?: NoteColor;
+  avatarUrl?: string;
   screenName?: string;
   displayName?: string;
 }
@@ -80,12 +82,16 @@ export async function upsertNote(input: UpsertNoteInput): Promise<UserNote> {
   const normalizedColor = isEmpty
     ? undefined
     : normalizeNoteColor(input.color !== undefined ? input.color : existing?.color);
+  const normalizedAvatar = isEmpty
+    ? undefined
+    : normalizeAvatarUrl(input.avatarUrl) ?? normalizeAvatarUrl(existing?.avatarUrl);
 
   const updated: UserNote = {
     userId: input.userId,
     note: isEmpty ? '' : input.note,
     tags: isEmpty ? [] : cleanTags,
     ...(normalizedColor ? { color: normalizedColor } : {}),
+    ...(normalizedAvatar ? { avatarUrl: normalizedAvatar } : {}),
     lastScreenName,
     lastDisplayName,
     formerScreenNames,
@@ -125,9 +131,9 @@ export async function deleteNote(userId: string): Promise<UserNote | null> {
  * whenever we observe a rename on X.
  */
 export async function recordObservedUsers(
-  users: Array<{ userId: string; screenName: string; displayName?: string }>,
-): Promise<void> {
-  if (!users.length) return;
+  users: Array<{ userId: string; screenName: string; displayName?: string; avatarUrl?: string }>,
+): Promise<boolean> {
+  if (!users.length) return false;
 
   const [mapRes, db] = await Promise.all([
     chrome.storage.local.get(STORAGE_KEYS.HANDLE_MAP),
@@ -148,11 +154,24 @@ export async function recordObservedUsers(
     const screenName = normalizeScreenName(u.screenName);
     if (!/^\d{1,25}$/.test(userId) || !screenName) continue;
     const displayName = (u.displayName ?? '').trim();
+    const avatarUrl = normalizeAvatarUrl(u.avatarUrl);
     const key = screenName.toLowerCase();
 
     const prevMap = handleMap[key];
-    if (!prevMap || prevMap.userId !== userId || (displayName && prevMap.displayName !== displayName)) {
-      handleMap[key] = { userId, screenName, displayName: displayName || prevMap?.displayName || '', seenAt: now };
+    if (
+      !prevMap ||
+      prevMap.userId !== userId ||
+      (displayName && prevMap.displayName !== displayName) ||
+      (avatarUrl && prevMap.avatarUrl !== avatarUrl)
+    ) {
+      const nextAvatar = avatarUrl ?? prevMap?.avatarUrl;
+      handleMap[key] = {
+        userId,
+        screenName,
+        displayName: displayName || prevMap?.displayName || '',
+        ...(nextAvatar ? { avatarUrl: nextAvatar } : {}),
+        seenAt: now,
+      };
       mapDirty = true;
     }
 
@@ -161,14 +180,18 @@ export async function recordObservedUsers(
       const handleChanged =
         existingNote.lastScreenName.toLowerCase() !== screenName.toLowerCase();
       const nameChanged = Boolean(displayName) && existingNote.lastDisplayName !== displayName;
-      if (handleChanged || nameChanged) {
+      const avatarChanged =
+        existingNote.deletedAt === null && Boolean(avatarUrl) && existingNote.avatarUrl !== avatarUrl;
+      if (handleChanged || nameChanged || avatarChanged) {
         const formerScreenNames = mergeFormerHandles(
           screenName,
           existingNote.formerScreenNames,
           existingNote.lastScreenName,
         );
+        const nextAvatar = avatarUrl ?? existingNote.avatarUrl;
         db.notes[userId] = {
           ...existingNote,
+          ...(existingNote.deletedAt === null && nextAvatar ? { avatarUrl: nextAvatar } : {}),
           lastScreenName: screenName,
           lastDisplayName: displayName || existingNote.lastDisplayName,
           formerScreenNames,
@@ -197,6 +220,7 @@ export async function recordObservedUsers(
   if (Object.keys(writes).length > 0) {
     await chrome.storage.local.set(writes);
   }
+  return dbDirty;
 }
 
 export async function getHandleMap(): Promise<Record<string, HandleCacheEntry>> {

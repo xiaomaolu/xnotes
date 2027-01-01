@@ -15,6 +15,7 @@ export interface PopoverTargetUser {
   userId: string;
   screenName: string;
   displayName: string;
+  avatarUrl?: string;
   bio?: string;
 }
 

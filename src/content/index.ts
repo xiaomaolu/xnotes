@@ -50,21 +50,35 @@ let scanScheduled = false;
 let probeSeq = 0;
 const pendingFiberResolvers = new Map<string, (user: PopoverTargetUser | null) => void>();
 
-let pendingObservedUsers: Array<{ userId: string; screenName: string; displayName?: string }> = [];
+let pendingObservedUsers: Array<{
+  userId: string;
+  screenName: string;
+  displayName?: string;
+  avatarUrl?: string;
+}> = [];
 let flushObservedTimer: ReturnType<typeof setTimeout> | null = null;
 
-function queueObservedUsers(users: Array<{ userId: string; screenName: string; displayName?: string }>): void {
+function queueObservedUsers(
+  users: Array<{ userId: string; screenName: string; displayName?: string; avatarUrl?: string }>,
+): void {
   let addedNew = false;
   for (const u of users) {
     const cleanHandle = normalizeScreenName(u.screenName);
     if (!u.userId || !cleanHandle) continue;
     const key = cleanHandle.toLowerCase();
     const prev = handleMap[key];
-    if (!prev || prev.userId !== u.userId || (u.displayName && prev.displayName !== u.displayName)) {
+    if (
+      !prev ||
+      prev.userId !== u.userId ||
+      (u.displayName && prev.displayName !== u.displayName) ||
+      (u.avatarUrl && prev.avatarUrl !== u.avatarUrl)
+    ) {
+      const nextAvatar = u.avatarUrl || prev?.avatarUrl;
       handleMap[key] = {
         userId: u.userId,
         screenName: cleanHandle,
         displayName: u.displayName || prev?.displayName || '',
+        ...(nextAvatar ? { avatarUrl: nextAvatar } : {}),
         seenAt: Date.now(),
       };
       addedNew = true;
@@ -73,6 +87,7 @@ function queueObservedUsers(users: Array<{ userId: string; screenName: string; d
       userId: u.userId,
       screenName: cleanHandle,
       displayName: u.displayName,
+      avatarUrl: u.avatarUrl,
     });
   }
 
@@ -84,7 +99,10 @@ function queueObservedUsers(users: Array<{ userId: string; screenName: string; d
       const batch = pendingObservedUsers;
       pendingObservedUsers = [];
       if (batch.length > 0) {
-        await recordObservedUsers(batch);
+        const dbUpdated = await recordObservedUsers(batch);
+        if (dbUpdated) {
+          void sendRuntimeMessage({ type: 'SCHEDULE_SYNC' });
+        }
       }
     }, 600);
   }
@@ -166,6 +184,28 @@ function extractProfileBio(): string {
   return bioEl?.textContent?.trim() ?? '';
 }
 
+function extractAvatarFromContainer(el: Element | null): string | undefined {
+  if (!el) return undefined;
+  const img = el.querySelector<HTMLImageElement>(
+    'img[src^="https://pbs.twimg.com/profile_images/"], img[src^="https://abs.twimg.com/sticky/default_profile_images/"]',
+  );
+  return img?.src || undefined;
+}
+
+function extractProfileAvatarUrl(handle: string): string | undefined {
+  const clean = normalizeScreenName(handle);
+  if (clean) {
+    const specific = document.querySelector<HTMLElement>(
+      `[data-testid="UserAvatar-Container-${CSS.escape(clean)}"]`,
+    );
+    const fromSpecific = extractAvatarFromContainer(specific);
+    if (fromSpecific) return fromSpecific;
+  }
+  const primaryCol = document.querySelector<HTMLElement>('[data-testid="primaryColumn"]');
+  const avatarContainer = primaryCol?.querySelector<HTMLElement>('[data-testid^="UserAvatar-Container-"]');
+  return extractAvatarFromContainer(avatarContainer ?? null);
+}
+
 function lookupCachedUserByHandle(handle: string): PopoverTargetUser | null {
   const clean = normalizeScreenName(handle);
   if (!clean) return null;
@@ -175,6 +215,7 @@ function lookupCachedUserByHandle(handle: string): PopoverTargetUser | null {
       userId: cached.userId,
       screenName: cached.screenName,
       displayName: cached.displayName,
+      avatarUrl: cached.avatarUrl || notesDb.notes[cached.userId]?.avatarUrl,
     };
   }
   for (const note of Object.values(notesDb.notes)) {
@@ -183,6 +224,7 @@ function lookupCachedUserByHandle(handle: string): PopoverTargetUser | null {
         userId: note.userId,
         screenName: note.lastScreenName,
         displayName: note.lastDisplayName,
+        avatarUrl: note.avatarUrl,
       };
     }
   }
@@ -198,6 +240,7 @@ const popover = new NotePopoverController({
       note: noteText,
       tags,
       color,
+      avatarUrl: user.avatarUrl,
       screenName: user.screenName,
       displayName: user.displayName,
     });
@@ -801,14 +844,27 @@ async function mountProfileIcon(): Promise<void> {
     if (!user) return;
   }
 
-  // Enrich with live DOM displayName & bio for smart quick-fill suggestions
+  // Enrich with live DOM displayName, avatar & bio for smart quick-fill suggestions
   const domName = extractDisplayNameFromContainer(userNameBlock, handle);
+  const domAvatar = extractProfileAvatarUrl(handle);
   const enrichedUser: PopoverTargetUser = {
     userId: user.userId,
     screenName: user.screenName || handle,
     displayName: domName || user.displayName,
+    avatarUrl: domAvatar || user.avatarUrl,
     bio: extractProfileBio(),
   };
+
+  if (domAvatar && notesDb.notes[enrichedUser.userId]?.avatarUrl !== domAvatar) {
+    queueObservedUsers([
+      {
+        userId: enrichedUser.userId,
+        screenName: enrichedUser.screenName,
+        displayName: enrichedUser.displayName,
+        avatarUrl: domAvatar,
+      },
+    ]);
+  }
 
   const actionBar = findProfileActionBar();
   const mountTarget =
@@ -854,11 +910,24 @@ async function mountHoverCard(): Promise<void> {
   }
 
   const domName = extractDisplayNameFromContainer(hoverCard, handle);
+  const domAvatar = extractAvatarFromContainer(hoverCard);
   const enrichedUser: PopoverTargetUser = {
     userId: user.userId,
     screenName: user.screenName || handle,
     displayName: domName || user.displayName,
+    avatarUrl: domAvatar || user.avatarUrl,
   };
+
+  if (domAvatar && notesDb.notes[enrichedUser.userId]?.avatarUrl !== domAvatar) {
+    queueObservedUsers([
+      {
+        userId: enrichedUser.userId,
+        screenName: enrichedUser.screenName,
+        displayName: enrichedUser.displayName,
+        avatarUrl: domAvatar,
+      },
+    ]);
+  }
 
   const followWrapper = hoverCard.querySelector<HTMLElement>('[data-testid="placementTracking"]');
   const topActionRow = followWrapper?.parentElement;
@@ -914,11 +983,27 @@ function mountFeedIndicators(): void {
     }
 
     const domName = extractDisplayNameFromContainer(node, handle);
+    const article = node.closest('article');
+    const domAvatar = article
+      ? extractAvatarFromContainer(article.querySelector('[data-testid="Tweet-User-Avatar"]') ?? article)
+      : undefined;
     const enrichedUser: PopoverTargetUser = {
       userId: user.userId,
       screenName: user.screenName || handle,
       displayName: domName || user.displayName,
+      avatarUrl: domAvatar || user.avatarUrl,
     };
+
+    if (domAvatar && note.avatarUrl !== domAvatar) {
+      queueObservedUsers([
+        {
+          userId: enrichedUser.userId,
+          screenName: enrichedUser.screenName,
+          displayName: enrichedUser.displayName,
+          avatarUrl: domAvatar,
+        },
+      ]);
+    }
 
     if (existing) {
       if (existing.getAttribute('data-xnotes-feed-icon') === enrichedUser.userId) {
@@ -952,7 +1037,7 @@ window.addEventListener('message', (event: MessageEvent) => {
     | {
         source?: string;
         type?: string;
-        users?: Array<{ userId: string; screenName: string; displayName: string }>;
+        users?: Array<{ userId: string; screenName: string; displayName: string; avatarUrl?: string }>;
         requestId?: string;
         user?: PopoverTargetUser | null;
       }
